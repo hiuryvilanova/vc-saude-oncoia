@@ -1,0 +1,44 @@
+<main class="login-gate">
+  <section class="login-gate__panel" aria-labelledby="login-title">
+    <div class="login-gate__brand">
+      <p class="login-gate__eyebrow">{{ 'login.access' | i18n }}</p>
+      <h1 id="login-title">{{ 'app.name' | i18n }}</h1>
+      <p class="login-gate__positioning">{{ 'app.positioning' | i18n }}</p>
+      <p class="login-gate__lead">{{ 'login.lead' | i18n }}</p>
+      <p class="login-gate__footer">{{ 'login.footer' | i18n }}</p>
+    </div>
+
+    <div class="login-gate__action">
+      <p class="login-gate__action-label">Identificação</p>
+      <button
+        mat-flat-button
+        color="primary"
+        class="login-gate__primary"
+        type="button"
+        data-testid="login-enter"
+        (click)="auth.login()"
+      >
+        {{ 'login.enter' | i18n }}
+      </button>
+
+      @if (providers().google || providers().microsoft) {
+        <p class="login-gate__divider"><span>{{ 'login.federated' | i18n }}</span></p>
+        <div class="login-gate__federated">
+          @if (providers().google) {
+            <button mat-stroked-button type="button" (click)="auth.login('google')">
+              {{ 'login.google' | i18n }}
+            </button>
+          }
+          @if (providers().microsoft) {
+            <button mat-stroked-button type="button" (click)="auth.login('microsoft')">
+              {{ 'login.microsoft' | i18n }}
+            </button>
+          }
+        </div>
+      }
+
+      <p class="login-gate__hint">{{ 'login.oidc' | i18n }}</p>
+      <p class="banner warn">{{ 'app.banner.synthetic' | i18n }}</p>
+    </div>
+  </section>
+</main>

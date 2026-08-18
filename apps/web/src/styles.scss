@@ -1,0 +1,186 @@
+:root {
+  --navy: #0b1f3a;
+  --navy-2: #16345c;
+  --paper: #f4f6f8;
+  --accent: #2a6f97;
+  --warn: #8a3b12;
+  --card: #ffffff;
+  --line: #d7dee6;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  background: var(--paper);
+  color: #1c1c1c;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 2.5rem;
+}
+
+.page-head {
+  margin: 0 0 1.35rem;
+}
+
+.page-head h1,
+.page h1,
+.page h2 {
+  margin: 0 0 0.4rem;
+  color: var(--navy);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.page-head h1,
+.page h1 {
+  font-size: 1.55rem;
+}
+
+.page h2 {
+  margin-top: 1.5rem;
+  font-size: 1.15rem;
+}
+
+.page-head .muted,
+.page > .muted {
+  margin: 0 0 1.15rem;
+  max-width: 68ch;
+}
+
+.notice-stack {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 1.35rem;
+}
+
+.banner {
+  background: #eef3f8;
+  border-left: 4px solid var(--navy);
+  padding: 0.7rem 1rem;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.banner.warn {
+  background: #f8efe8;
+  border-left-color: var(--warn);
+}
+
+.banner.danger {
+  background: #f8e8e8;
+  border-left-color: #8a1f1f;
+}
+
+.toolbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.cards {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.detail-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.form-row {
+  display: grid;
+  gap: 0.75rem 1rem;
+  align-items: start;
+  margin-bottom: 1.15rem;
+}
+
+.form-row--create {
+  grid-template-columns: 2fr 1fr 1fr auto;
+}
+
+.form-stack {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.form-stack mat-form-field,
+.form-row mat-form-field,
+.full {
+  width: 100%;
+}
+
+.panel,
+.table-wrap {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: auto;
+}
+
+.panel {
+  padding: 1.15rem 1.2rem 1.25rem;
+  margin-bottom: 1.15rem;
+}
+
+.table-wrap {
+  margin-top: 0.25rem;
+}
+
+.table-wrap table,
+table.mat-mdc-table {
+  width: 100%;
+}
+
+.muted {
+  color: #5c6570;
+}
+
+.stack-gap {
+  display: grid;
+  gap: 1rem;
+}
+
+.metric-card mat-card-content {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--navy);
+  padding-top: 0.35rem;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cohort-block {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+pre {
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+@media (max-width: 840px) {
+  .form-row--create {
+    grid-template-columns: 1fr;
+  }
+}

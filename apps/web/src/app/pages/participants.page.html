@@ -1,0 +1,40 @@
+<header class="page-head">
+  <h1>{{ 'participants.title' | i18n }}</h1>
+</header>
+@if (session.can('CLINICAL_REVIEWER','ORGANIZATION_ADMIN','DATA_STEWARD','SYSTEM_ADMIN')) {
+  <form [formGroup]="form" (ngSubmit)="create()" class="form-row form-row--create">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'participants.displayName' | i18n }}</mat-label>
+      <input matInput formControlName="displayName" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'participants.birthYear' | i18n }}</mat-label>
+      <input matInput type="number" formControlName="birthYear" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'participants.sex' | i18n }}</mat-label>
+      <input matInput formControlName="sex" />
+    </mat-form-field>
+    <button mat-flat-button color="primary" type="submit">{{ 'participants.create' | i18n }}</button>
+  </form>
+} @else {
+  <p class="muted">{{ 'participants.readOnly' | i18n }}</p>
+}
+<div class="table-wrap">
+  <table mat-table [dataSource]="rows()">
+    <ng-container matColumnDef="pseudonym">
+      <th mat-header-cell *matHeaderCellDef>{{ 'participants.pseudonym' | i18n }}</th>
+      <td mat-cell *matCellDef="let row"><a [routerLink]="['/participants', row.id]" [attr.data-testid]="'participant-' + row.pseudonym">{{ row.pseudonym }}</a></td>
+    </ng-container>
+    <ng-container matColumnDef="displayName">
+      <th mat-header-cell *matHeaderCellDef>{{ 'participants.displayName' | i18n }}</th>
+      <td mat-cell *matCellDef="let row">{{ row.displayName }}</td>
+    </ng-container>
+    <ng-container matColumnDef="birthYear">
+      <th mat-header-cell *matHeaderCellDef>{{ 'participants.year' | i18n }}</th>
+      <td mat-cell *matCellDef="let row">{{ row.birthYear }}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="cols"></tr>
+    <tr mat-row *matRowDef="let row; columns: cols"></tr>
+  </table>
+</div>

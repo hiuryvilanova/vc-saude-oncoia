@@ -1,0 +1,102 @@
+<header class="page-head">
+  <h1>{{ 'research.title' | i18n }}</h1>
+  <p class="muted">{{ 'research.hint' | i18n }}</p>
+</header>
+@if (gate(); as current) {
+  <div class="banner warn" data-testid="research-gate">{{ current.disclaimer }}</div>
+  <p class="muted">{{ 'research.real' | i18n }}: {{ current.realDataAllowed ? ('research.allowed' | i18n) : ('research.blocked' | i18n) }} · {{ 'research.silentCare' | i18n }}: {{ current.silentCareFlowAllowed ? ('research.allowed' | i18n) : ('research.blocked' | i18n) }}</p>
+}
+<div class="stack-gap">
+  @for (protocol of protocols(); track protocol.id) {
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>{{ protocol.title }}</mat-card-title>
+        <mat-card-subtitle>{{ protocol.versionLabel }} — {{ protocol.cancerType }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ protocol.inclusionNote }}</p>
+        <div class="actions-row">
+          <button mat-flat-button color="primary" data-testid="build-cohort" (click)="build(protocol.id)">{{ 'research.build' | i18n }}</button>
+        </div>
+        @for (cohort of protocol.cohorts; track cohort.id) {
+          <section class="cohort-block">
+            <p>Coorte {{ cohort.id }} — {{ cohort.status }} — {{ cohort.memberCount }} participantes</p>
+            <div class="actions-row">
+              @if (cohort.status !== 'FROZEN') {
+                <button mat-stroked-button data-testid="freeze-cohort" (click)="freeze(cohort.id)">{{ 'research.freeze' | i18n }}</button>
+              } @else {
+                <button mat-stroked-button data-testid="inspect-cohort" (click)="inspect(cohort.id)">{{ 'research.inspect' | i18n }}</button>
+                <button mat-flat-button color="accent" data-testid="silent-eval" (click)="silent(cohort.id)">{{ 'research.silent' | i18n }}</button>
+              }
+            </div>
+          </section>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+  @if (quality(); as report) {
+    <mat-card data-testid="research-quality">
+      <mat-card-header><mat-card-title>{{ 'research.quality' | i18n }}</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p>{{ report.disclaimer }}</p>
+        <p>Membros: {{ report.members }} · Sem ano: {{ report.missingBirthYear }} · Sem sexo: {{ report.missingSex }} · Completude: {{ percent(report.completeness) }}</p>
+      </mat-card-content>
+    </mat-card>
+  }
+  @if (equity(); as report) {
+    <mat-card>
+      <mat-card-header><mat-card-title>{{ 'research.equity' | i18n }}</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p>{{ report.disclaimer }}</p>
+        <ul>
+          @for (item of report.bySex | keyvalue; track item.key) {
+            <li>{{ item.key }}: {{ item.value }}</li>
+          }
+        </ul>
+        <ul>
+          @for (item of report.byAgeBand | keyvalue; track item.key) {
+            <li>{{ item.key }}: {{ item.value }}</li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+  }
+  @if (temporal(); as report) {
+    <mat-card data-testid="research-temporal">
+      <mat-card-header><mat-card-title>{{ 'research.temporal' | i18n }}</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p>{{ report.disclaimer }}</p>
+        <ul>
+          @for (arm of report.arms ?? []; track arm.name) {
+            <li>{{ arm.name }} — {{ arm.members }} · sem ano {{ arm.missingBirthYear }} · sem sexo {{ arm.missingSex }}</li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+  }
+  @if (external(); as report) {
+    <mat-card data-testid="research-external">
+      <mat-card-header><mat-card-title>{{ 'research.external' | i18n }}</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p>{{ report.disclaimer }}</p>
+        <ul>
+          @for (site of report.sites ?? []; track site.name) {
+            <li>{{ site.name }} — {{ site.members }} · sem ano {{ site.missingBirthYear }} · sem sexo {{ site.missingSex }}</li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+  }
+  @if (run(); as current) {
+    <mat-card>
+      <mat-card-header><mat-card-title>{{ 'research.run' | i18n }}</mat-card-title></mat-card-header>
+      <mat-card-content data-testid="silent-run">
+        <p class="banner">{{ current.disclaimer }}</p>
+        <p>{{ 'research.status' | i18n }}: {{ current.status }} · {{ 'research.visible' | i18n }}: {{ current.visibleToCare }} · {{ 'research.predictions' | i18n }}: {{ current.predictionCount }} · {{ 'research.abstentions' | i18n }}: {{ current.abstainedCount }}</p>
+        @if (current.interruptionReason) {
+          <p class="banner warn">{{ 'research.interrupted' | i18n }}: {{ current.interruptionReason }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

@@ -1,0 +1,79 @@
+# Secrets and local env
+.env
+.env.local
+.env.*.local
+*.pem
+*.p12
+*.jks
+secrets/
+!/.env.example
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDEs
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example
+*.swp
+
+# Java / Maven
+**/target/
+**/.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+hs_err_pid*
+
+# Node / Angular
+**/node_modules/
+**/dist/
+**/.angular/
+**/.coverage/
+**/coverage/
+**/.nyc_output/
+playwright-report/
+test-results/
+
+# Python
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.venv/
+**/venv/
+**/*.egg-info/
+**/.coverage
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# Docker / data volumes
+infra/docker/data/
+pgdata/
+minio-data/
+
+# Logs and traces
+logs/
+*.log
+otel-data/
+
+# Generated
+sbom/
+*.sbom.json
+
+# ML artifacts (keep placeholders)
+services/ml-service/models/**/*.pkl
+services/ml-service/models/**/*.joblib
+!services/ml-service/models/.gitkeep
+!services/ml-service/models/README.md

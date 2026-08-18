@@ -1,0 +1,103 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.shell {
+  background: var(--navy);
+  color: #f4f6f8;
+  box-shadow: 0 8px 24px rgba(7, 21, 38, 0.18);
+}
+
+.shell__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 1.25rem;
+}
+
+.shell__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.shell__mark {
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.shell__names {
+  min-width: 0;
+}
+
+.shell__tag {
+  margin: 0.1rem 0 0;
+  color: #b7c6d6;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.shell__session {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 0 0 auto;
+}
+
+.shell__org {
+  width: min(240px, 42vw);
+  --mdc-outlined-text-field-label-text-color: #c5d0dc;
+  --mdc-outlined-text-field-hover-label-text-color: #f4f6f8;
+  --mdc-outlined-text-field-outline-color: rgba(255, 255, 255, 0.28);
+  --mdc-outlined-text-field-hover-outline-color: rgba(255, 255, 255, 0.5);
+  --mdc-outlined-text-field-input-text-color: #f4f6f8;
+  --mdc-outlined-text-field-caret-color: #f4f6f8;
+}
+
+.shell__session button {
+  color: #f4f6f8;
+}
+
+.shell__org .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+.shell__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.15rem;
+  padding: 0.35rem 1rem 0.5rem;
+  background: var(--navy-2);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.shell__nav a {
+  color: #d7e3ef;
+}
+
+.shell__nav a.is-active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .shell__top {
+    flex-wrap: wrap;
+  }
+
+  .shell__session {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

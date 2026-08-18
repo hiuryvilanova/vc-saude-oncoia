@@ -1,0 +1,15 @@
+# Laboratório sintético: senhas de demo versionadas de propósito.
+# Segredo real em outro path continua falhando o job de CI.
+
+title = "oncoia-demo"
+
+[allowlist]
+description = "Arquivos com credencial sintética documentada"
+paths = [
+  '''\.env\.example$''',
+  '''docker-compose\.yml$''',
+  '''infra/docker/keycloak/realm-oncoia\.json$''',
+  '''README\.md$''',
+  '''docs/''',
+  '''V4__rls_app_role\.sql$''',
+]

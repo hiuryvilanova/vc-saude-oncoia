@@ -1,0 +1,102 @@
+@if (patient(); as p) {
+  <header class="page-head">
+    <h1>{{ p.displayName }} <span class="muted">({{ p.pseudonym }})</span></h1>
+  </header>
+}
+@if (!session.can('CLINICAL_REVIEWER','DATA_STEWARD','SYSTEM_ADMIN')) {
+  <p class="muted">{{ 'detail.readOnly' | i18n }}</p>
+}
+@if (session.can('CLINICAL_REVIEWER','DATA_STEWARD','SYSTEM_ADMIN')) {
+<section class="grid detail-grid">
+  <mat-card>
+    <mat-card-header><mat-card-title>{{ 'detail.symptom' | i18n }}</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <form class="form-stack" [formGroup]="symptomForm" (ngSubmit)="addSymptom()">
+        <mat-form-field appearance="outline"><mat-label>{{ 'detail.code' | i18n }}</mat-label><input matInput formControlName="code" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'detail.description' | i18n }}</mat-label><input matInput formControlName="description" /></mat-form-field>
+        <button mat-stroked-button type="submit">{{ 'detail.include' | i18n }}</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+  <mat-card>
+    <mat-card-header><mat-card-title>{{ 'detail.factor' | i18n }}</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <form class="form-stack" [formGroup]="factorForm" (ngSubmit)="addFactor()">
+        <mat-form-field appearance="outline"><mat-label>{{ 'detail.code' | i18n }}</mat-label><input matInput formControlName="code" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'detail.description' | i18n }}</mat-label><input matInput formControlName="description" /></mat-form-field>
+        <button mat-stroked-button type="submit">{{ 'detail.include' | i18n }}</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+  <mat-card>
+    <mat-card-header><mat-card-title>{{ 'detail.report' | i18n }}</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <form class="form-stack" [formGroup]="reportForm" (ngSubmit)="addReport()">
+        <mat-form-field appearance="outline"><mat-label>{{ 'detail.modality' | i18n }}</mat-label><input matInput formControlName="modality" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'detail.birads' | i18n }}</mat-label><input matInput type="number" formControlName="birads" /></mat-form-field>
+        <button mat-stroked-button type="submit">{{ 'detail.include' | i18n }}</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</section>
+}
+<h2>{{ 'detail.timeline' | i18n }}</h2>
+<ul>
+  @for (event of timeline(); track event.id) {
+    <li>{{ event.eventDate }} — {{ event.title }}</li>
+  }
+</ul>
+@if (session.can('CLINICAL_REVIEWER','SYSTEM_ADMIN')) {
+<section class="panel">
+  <mat-form-field appearance="outline" class="full">
+    <mat-label>{{ 'detail.model' | i18n }}</mat-label>
+    <mat-select [formControl]="modelKey">
+      <mat-option value="breast-research-dummy">breast-research-dummy (padrão)</mat-option>
+      <mat-option value="breast-research-logreg">breast-research-logreg (sintético)</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <div class="actions-row">
+    <button mat-flat-button color="primary" data-testid="request-assessment" (click)="assess()">{{ 'detail.assess' | i18n }}</button>
+  </div>
+  <p class="muted">{{ 'detail.assessHint' | i18n }}</p>
+</section>
+}
+@for (item of assessments(); track item.id) {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Avaliação {{ item.modelVersion }}</mat-card-title>
+      <mat-card-subtitle>{{ item.status }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="notice-stack">
+        <p class="banner">{{ item.clinicalDisclaimer }}</p>
+        <p class="banner warn">{{ item.demoDisclaimer }}</p>
+      </div>
+      <p>{{ 'detail.completeness' | i18n }}: {{ percent(item.completeness) }}</p>
+      <p>{{ 'detail.missing' | i18n }}: {{ missing(item) || ('detail.missingNone' | i18n) }}</p>
+      <p>{{ 'detail.abstention' | i18n }}: {{ item.abstentionReason || ('detail.no' | i18n) }}</p>
+      <p>{{ 'detail.priority' | i18n }}: {{ item.suggestedPriority }}</p>
+      <p>{{ 'detail.score' | i18n }}: {{ item.prediction?.score ?? '—' }} | {{ 'detail.delay' | i18n }}: {{ item.prediction?.delayRiskScore ?? '—' }}</p>
+      <p>{{ 'detail.factors' | i18n }}</p>
+      <ul>
+        @for (factor of item.factors; track factor.name) {
+          <li>{{ factor.name }} — {{ factor.displayValue }} ({{ factor.direction }})</li>
+        }
+      </ul>
+      @if (item.status !== 'REVIEWED' && session.can('CLINICAL_REVIEWER','SYSTEM_ADMIN')) {
+        <form class="form-stack" [formGroup]="reviewForm" (ngSubmit)="review(item.id)">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'detail.decision' | i18n }}</mat-label>
+            <mat-select formControlName="decision">
+              @for (option of decisions; track option) {
+                <mat-option [value]="option">{{ option }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ 'detail.justification' | i18n }}</mat-label><input matInput formControlName="justification" /></mat-form-field>
+          <button mat-flat-button type="submit" data-testid="submit-review">{{ 'detail.review' | i18n }}</button>
+        </form>
+      }
+    </mat-card-content>
+  </mat-card>
+}

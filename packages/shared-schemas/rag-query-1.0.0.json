@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oncoia.local/schemas/rag-query-1.0.0.json",
+  "title": "RAG extractive query (demo)",
+  "type": "object",
+  "required": ["question"],
+  "properties": {
+    "question": { "type": "string", "maxLength": 2000 },
+    "status": {
+      "type": "string",
+      "enum": ["ANSWERED", "INSUFFICIENT_EVIDENCE", "CONFLICTING_EVIDENCE", "OUT_OF_SCOPE", "BLOCKED"]
+    }
+  }
+}

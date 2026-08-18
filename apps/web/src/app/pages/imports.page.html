@@ -1,0 +1,27 @@
+<header class="page-head">
+  <h1>{{ 'imports.title' | i18n }}</h1>
+  <p class="muted">{{ 'imports.hint' | i18n }}</p>
+</header>
+<form class="panel form-stack" [formGroup]="form" (ngSubmit)="submit()">
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'imports.format' | i18n }}</mat-label>
+    <mat-select formControlName="format">
+      <mat-option value="CSV">CSV</mat-option>
+      <mat-option value="JSON">JSON</mat-option>
+      <mat-option value="FHIR">FHIR</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline"><mat-label>{{ 'imports.source' | i18n }}</mat-label><input matInput formControlName="sourceSystem" /></mat-form-field>
+  <mat-form-field appearance="outline" class="full"><mat-label>{{ 'imports.payload' | i18n }}</mat-label><textarea matInput rows="8" formControlName="payload"></textarea></mat-form-field>
+  <div class="actions-row">
+    <button mat-flat-button color="primary" type="submit" data-testid="import-submit">{{ 'imports.submit' | i18n }}</button>
+  </div>
+</form>
+@if (job(); as result) {
+  <mat-card>
+    <mat-card-content>
+      <p>{{ result.status }} — aceitos {{ result.acceptedCount }}, rejeitados {{ result.rejectedCount }}</p>
+      <p class="banner warn">{{ result.disclaimer }}</p>
+    </mat-card-content>
+  </mat-card>
+}

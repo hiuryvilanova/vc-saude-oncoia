@@ -1,0 +1,211 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-oncoia}
+      POSTGRES_USER: ${POSTGRES_USER:-oncoia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oncoia_local_change_me}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/docker/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-oncoia} -d ${POSTGRES_DB:-oncoia}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-oncoia}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-oncoia_local_change_me}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  keycloak-idp:
+    image: curlimages/curl:8.13.0
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    environment:
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin_local_change_me}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-common}
+    volumes:
+      - ./infra/docker/keycloak/configure-idps.sh:/configure-idps.sh:ro
+    entrypoint: ["sh", "/configure-idps.sh"]
+    restart: "no"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.3
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin_local_change_me}
+      KC_HTTP_PORT: 8080
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: 8081
+      KC_HOSTNAME_STRICT: "false"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./infra/docker/keycloak/realm-oncoia.json:/opt/keycloak/data/import/realm-oncoia.json:ro
+      - ./infra/docker/keycloak/themes/oncoia:/opt/keycloak/themes/oncoia:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
+  ml-service:
+    build:
+      context: ./services/ml-service
+    restart: unless-stopped
+    environment:
+      PORT: 8090
+    ports:
+      - "8090:8090"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  otel-collector:
+    image: otel/opentelemetry-collector:0.128.0
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./infra/docker/otel/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "4318:4318"
+
+  rag-service:
+    build:
+      context: ./services/rag-service
+    restart: unless-stopped
+    environment:
+      PORT: 8091
+    ports:
+      - "8091:8091"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8091/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ingestion-worker:
+    build:
+      context: ./services/ingestion-worker
+    restart: unless-stopped
+    ports:
+      - "8092:8092"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8092/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  core-api:
+    build:
+      context: ./services/core-api
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-oncoia}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_APP_USER:-oncoia_app}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_APP_PASSWORD:-oncoia_app_local_change_me}
+      SPRING_FLYWAY_USER: ${POSTGRES_USER:-oncoia}
+      SPRING_FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:-oncoia_local_change_me}
+      ONCOIA_SECURITY_ISSUER_URI: ${OIDC_ISSUER_URI:-http://localhost:8081/realms/oncoia}
+      ONCOIA_SECURITY_JWK_SET_URI: ${OIDC_JWK_SET_URI:-http://keycloak:8080/realms/oncoia/protocol/openid-connect/certs}
+      ONCOIA_ML_BASE_URL: ${ONCOIA_ML_BASE_URL:-http://ml-service:8090}
+      ONCOIA_ML_MODE: ${ONCOIA_ML_MODE:-http}
+      ONCOIA_RAG_BASE_URL: ${ONCOIA_RAG_BASE_URL:-http://rag-service:8091}
+      ONCOIA_RAG_MODE: ${ONCOIA_RAG_MODE:-http}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      ONCOIA_REDIS_URL: redis://redis:6379
+      ONCOIA_OBJECT_STORAGE_MODE: s3
+      ONCOIA_S3_ENDPOINT: http://minio:9000
+      ONCOIA_S3_ACCESS_KEY: ${MINIO_ROOT_USER:-oncoia}
+      ONCOIA_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-oncoia_local_change_me}
+      ONCOIA_S3_BUCKET: oncoia-knowledge
+      ONCOIA_IDP_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      ONCOIA_IDP_MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+      rag-service:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        API_URL: /api
+        OIDC_ISSUER: http://localhost:8081/realms/oncoia
+        OIDC_CLIENT_ID: oncoia-web
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      core-api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  minio_data:

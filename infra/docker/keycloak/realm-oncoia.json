@@ -1,0 +1,201 @@
+{
+  "realm": "oncoia",
+  "enabled": true,
+  "displayName": "VC Saúde OncoIA",
+  "loginTheme": "oncoia",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["pt-BR", "en"],
+  "defaultLocale": "pt-BR",
+  "requiredActions": [
+    {
+      "alias": "CONFIGURE_TOTP",
+      "name": "Configurar OTP",
+      "providerId": "CONFIGURE_TOTP",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 10,
+      "config": {}
+    }
+  ],
+  "roles": {
+    "realm": [
+      { "name": "SYSTEM_ADMIN", "description": "Administração técnica global" },
+      { "name": "ORGANIZATION_ADMIN", "description": "Administração da instituição" },
+      { "name": "CLINICAL_REVIEWER", "description": "Revisão de avaliações" },
+      { "name": "RESEARCHER", "description": "Pesquisa e coortes" },
+      { "name": "REGULATION_ANALYST", "description": "Filas e tempos" },
+      { "name": "DATA_STEWARD", "description": "Qualidade de dados" },
+      { "name": "KNOWLEDGE_CURATOR", "description": "Base de conhecimento" },
+      { "name": "MODEL_ADMIN", "description": "Governança de modelos" },
+      { "name": "AUDITOR", "description": "Trilha de auditoria" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "oncoia-web",
+      "name": "VC Saúde OncoIA Web",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "http://localhost:4200",
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "http://127.0.0.1:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "http://127.0.0.1:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*",
+        "access.token.as.lightweight": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-oncoia",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "oncoia-web",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "username",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "preferred_username",
+            "jsonType.label": "String"
+          }
+        },
+        {
+          "name": "subject",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "consentRequired": false,
+          "config": {
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email"],
+      "optionalClientScopes": ["offline_access"]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@oncoia.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Sintetico",
+      "credentials": [{ "type": "password", "value": "OncoIA!demo2026", "temporary": false }],
+      "realmRoles": ["SYSTEM_ADMIN"]
+    },
+    {
+      "username": "orgadmin",
+      "enabled": true,
+      "email": "orgadmin@oncoia.local",
+      "emailVerified": true,
+      "firstName": "Org",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "OncoIA!demo2026", "temporary": false }],
+      "realmRoles": ["ORGANIZATION_ADMIN"]
+    },
+    {
+      "username": "revisor",
+      "enabled": true,
+      "email": "revisor@oncoia.local",
+      "emailVerified": true,
+      "firstName": "Revisor",
+      "lastName": "Clinico",
+      "credentials": [{ "type": "password", "value": "OncoIA!demo2026", "temporary": false }],
+      "realmRoles": ["CLINICAL_REVIEWER", "AUDITOR"]
+    },
+    {
+      "username": "pesquisador",
+      "enabled": true,
+      "email": "pesquisador@oncoia.local",
+      "emailVerified": true,
+      "firstName": "Pesquisador",
+      "lastName": "Sintetico",
+      "credentials": [{ "type": "password", "value": "OncoIA!demo2026", "temporary": false }],
+      "realmRoles": ["RESEARCHER"]
+    },
+    {
+      "username": "regulacao",
+      "enabled": true,
+      "email": "regulacao@oncoia.local",
+      "emailVerified": true,
+      "firstName": "Analista",
+      "lastName": "Regulacao",
+      "credentials": [{ "type": "password", "value": "OncoIA!demo2026", "temporary": false }],
+      "realmRoles": ["REGULATION_ANALYST"]
+    },
+    {
+      "username": "dados",
+      "enabled": true,
+      "email": "dados@oncoia.local",
+      "emailVerified": true,
+      "firstName": "Gestor",
+      "lastName": "Dados",
+      "credentials": [{ "type": "password", "value": "OncoIA!demo2026", "temporary": false }],
+      "realmRoles": ["DATA_STEWARD"]
+    },
+    {
+      "username": "curador",
+      "enabled": true,
+      "email": "curador@oncoia.local",
+      "emailVerified": true,
+      "firstName": "Curador",
+      "lastName": "Conhecimento",
+      "credentials": [{ "type": "password", "value": "OncoIA!demo2026", "temporary": false }],
+      "realmRoles": ["KNOWLEDGE_CURATOR"]
+    },
+    {
+      "username": "modelos",
+      "enabled": true,
+      "email": "modelos@oncoia.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Modelos",
+      "credentials": [{ "type": "password", "value": "OncoIA!demo2026", "temporary": false }],
+      "realmRoles": ["MODEL_ADMIN"]
+    },
+    {
+      "username": "auditor",
+      "enabled": true,
+      "email": "auditor@oncoia.local",
+      "emailVerified": true,
+      "firstName": "Auditor",
+      "lastName": "Sintetico",
+      "credentials": [{ "type": "password", "value": "OncoIA!demo2026", "temporary": false }],
+      "realmRoles": ["AUDITOR"]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+<header class="shell">
+  <div class="shell__top">
+    <div class="shell__brand">
+      <span class="shell__mark" aria-hidden="true">VC</span>
+      <div class="shell__names">
+        <span class="toolbar-brand">{{ 'app.name' | i18n }}</span>
+        <p class="shell__tag">{{ 'app.positioning' | i18n }}</p>
+      </div>
+    </div>
+    @if (session.me(); as current) {
+      <div class="shell__session">
+        <mat-form-field class="shell__org" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'nav.organization' | i18n }}</mat-label>
+          <mat-select [value]="tenant.organizationId()" (selectionChange)="onOrg($event.value)">
+            @for (org of current.organizations; track org.id) {
+              <mat-option [value]="org.id">{{ org.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button mat-button (click)="auth.logout()">{{ 'nav.logout' | i18n }}</button>
+      </div>
+    }
+  </div>
+  <nav class="shell__nav" aria-label="Seções">
+    @if (can('CLINICAL_REVIEWER','RESEARCHER','DATA_STEWARD','ORGANIZATION_ADMIN','SYSTEM_ADMIN','AUDITOR','REGULATION_ANALYST','MODEL_ADMIN','KNOWLEDGE_CURATOR')) {
+      <a mat-button routerLink="/dashboard" routerLinkActive="is-active">{{ 'nav.dashboard' | i18n }}</a>
+    }
+    @if (can('CLINICAL_REVIEWER','DATA_STEWARD','ORGANIZATION_ADMIN','SYSTEM_ADMIN','RESEARCHER')) {
+      <a mat-button routerLink="/participants" routerLinkActive="is-active">{{ 'nav.participants' | i18n }}</a>
+    }
+    @if (can('CLINICAL_REVIEWER','REGULATION_ANALYST','SYSTEM_ADMIN','AUDITOR','RESEARCHER')) {
+      <a mat-button routerLink="/queue" routerLinkActive="is-active">{{ 'nav.queue' | i18n }}</a>
+    }
+    @if (can('KNOWLEDGE_CURATOR','CLINICAL_REVIEWER','RESEARCHER','ORGANIZATION_ADMIN','SYSTEM_ADMIN')) {
+      <a mat-button routerLink="/knowledge" routerLinkActive="is-active">{{ 'nav.knowledge' | i18n }}</a>
+    }
+    @if (can('CLINICAL_REVIEWER','RESEARCHER','KNOWLEDGE_CURATOR','ORGANIZATION_ADMIN','SYSTEM_ADMIN')) {
+      <a mat-button routerLink="/rag" routerLinkActive="is-active">{{ 'nav.rag' | i18n }}</a>
+    }
+    @if (can('DATA_STEWARD','ORGANIZATION_ADMIN','SYSTEM_ADMIN')) {
+      <a mat-button routerLink="/imports" routerLinkActive="is-active">{{ 'nav.imports' | i18n }}</a>
+    }
+    @if (can('MODEL_ADMIN','CLINICAL_REVIEWER','RESEARCHER','SYSTEM_ADMIN')) {
+      <a mat-button routerLink="/models" routerLinkActive="is-active">{{ 'nav.models' | i18n }}</a>
+    }
+    @if (can('RESEARCHER','CLINICAL_REVIEWER','DATA_STEWARD','ORGANIZATION_ADMIN','SYSTEM_ADMIN','MODEL_ADMIN')) {
+      <a mat-button routerLink="/research" routerLinkActive="is-active">{{ 'nav.research' | i18n }}</a>
+    }
+    @if (can('AUDITOR','SYSTEM_ADMIN')) {
+      <a mat-button routerLink="/audit" routerLinkActive="is-active">{{ 'nav.audit' | i18n }}</a>
+    }
+  </nav>
+</header>
+<div class="page">
+  <aside class="notice-stack">
+    <p class="banner">{{ 'app.banner.research' | i18n }}</p>
+    <p class="banner warn">{{ 'app.banner.synthetic' | i18n }}</p>
+    @if (notices.error(); as message) {
+      <p class="banner danger" data-testid="api-error">{{ message }}</p>
+    }
+    @if (session.loadError(); as message) {
+      <p class="banner danger">{{ message }}</p>
+    }
+  </aside>
+  @if (session.me()) {
+    <router-outlet />
+  }
+</div>

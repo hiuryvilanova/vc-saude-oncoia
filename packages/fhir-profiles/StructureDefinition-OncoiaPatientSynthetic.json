@@ -1,0 +1,66 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "oncoia-patient-synthetic",
+  "url": "https://oncoia.local/fhir/StructureDefinition/oncoia-patient-synthetic",
+  "version": "0.1.0-demo",
+  "name": "OncoiaPatientSynthetic",
+  "title": "Patient sintético OncoIA (FHIR R4)",
+  "status": "draft",
+  "experimental": true,
+  "description": "Perfil de demonstração. Não é normativo. Exige tag synthetic e proíbe identificadores diretos.",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Patient",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Patient.meta.tag",
+        "path": "Patient.meta.tag",
+        "min": 1,
+        "constraint": [
+          {
+            "key": "oncoia-synthetic-tag",
+            "severity": "error",
+            "human": "O recurso deve carregar a tag https://oncoia.local/synthetic|synthetic.",
+            "expression": "where(system = 'https://oncoia.local/synthetic' and code = 'synthetic').exists()"
+          }
+        ]
+      },
+      {
+        "id": "Patient.identifier",
+        "path": "Patient.identifier",
+        "min": 1,
+        "max": "1",
+        "comment": "Somente o pseudônimo de pesquisa (urn:oncoia:pseudonym). Sem CPF, CNS ou prontuário."
+      },
+      {
+        "id": "Patient.identifier.system",
+        "path": "Patient.identifier.system",
+        "fixedUri": "urn:oncoia:pseudonym"
+      },
+      {
+        "id": "Patient.birthDate",
+        "path": "Patient.birthDate",
+        "comment": "No demo, apenas o ano (AAAA). Sem dia ou mês."
+      },
+      {
+        "id": "Patient.address",
+        "path": "Patient.address",
+        "max": "0"
+      },
+      {
+        "id": "Patient.telecom",
+        "path": "Patient.telecom",
+        "max": "0"
+      },
+      {
+        "id": "Patient.photo",
+        "path": "Patient.photo",
+        "max": "0"
+      }
+    ]
+  }
+}

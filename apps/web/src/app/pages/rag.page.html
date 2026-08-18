@@ -1,0 +1,37 @@
+<header class="page-head">
+  <h1>{{ 'rag.title' | i18n }}</h1>
+  <p class="muted">{{ 'rag.hint' | i18n }}</p>
+</header>
+<form class="panel form-stack" [formGroup]="form" (ngSubmit)="ask()">
+  <mat-form-field appearance="outline" class="full">
+    <mat-label>{{ 'rag.question' | i18n }}</mat-label>
+    <textarea matInput rows="3" formControlName="question" data-testid="rag-question"></textarea>
+  </mat-form-field>
+  <div class="actions-row">
+    <button mat-flat-button color="primary" type="submit" data-testid="rag-submit">{{ 'rag.ask' | i18n }}</button>
+  </div>
+</form>
+@if (answer(); as result) {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ result.status }}</mat-card-title>
+      <mat-card-subtitle>{{ result.modelKey }} {{ result.modelVersion }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p class="banner">{{ result.disclaimer }}</p>
+      <pre data-testid="rag-answer">{{ result.answer }}</pre>
+      @if (result.blockedReason) {
+        <p>{{ 'rag.blocked' | i18n }}: {{ result.blockedReason }}</p>
+      }
+      <h3>{{ 'rag.citations' | i18n }}</h3>
+      <ul>
+        @for (citation of result.citations; track citation.chunkId) {
+          <li>
+            <strong>{{ citation.documentTitle }}</strong> ({{ citation.versionLabel }}) — {{ citation.issuer }}
+            <p>{{ citation.snippet }}</p>
+          </li>
+        }
+      </ul>
+    </mat-card-content>
+  </mat-card>
+}

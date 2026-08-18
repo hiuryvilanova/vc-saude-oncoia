@@ -1,0 +1,22 @@
+<header class="page-head">
+  <h1>{{ 'models.title' | i18n }}</h1>
+  <p class="muted">{{ 'models.hint' | i18n }}</p>
+</header>
+<div class="stack-gap">
+  @for (model of models(); track model.id) {
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>{{ model.modelKey }}</mat-card-title>
+        <mat-card-subtitle>{{ model.name }} — {{ model.cancerType }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="banner warn">{{ model.disclaimer }}</p>
+        <ul>
+          @for (version of model.versions; track version.version) {
+            <li>{{ version.version }} — {{ version.outcome }} ({{ version.status }}{{ version.demo ? ', demo' : '' }})</li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

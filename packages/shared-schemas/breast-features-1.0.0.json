@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oncoia.local/schemas/breast-features-1.0.0.json",
+  "title": "Breast research feature snapshot (synthetic demo)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "birth_year": { "type": ["integer", "null"] },
+    "sex": { "type": ["string", "null"], "enum": ["FEMALE", "MALE", "OTHER", "UNKNOWN", null] },
+    "breast_lump": { "type": ["boolean", "null"] },
+    "family_history_breast_cancer": { "type": ["boolean", "null"] },
+    "birads": { "type": ["integer", "null"], "minimum": 0, "maximum": 6 },
+    "days_since_index": { "type": ["integer", "null"], "minimum": 0 }
+  }
+}

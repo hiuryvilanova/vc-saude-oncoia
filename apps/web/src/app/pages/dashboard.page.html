@@ -1,0 +1,30 @@
+<header class="page-head">
+  <h1>{{ 'dashboard.title' | i18n }}</h1>
+  <p class="muted">{{ 'dashboard.hint' | i18n }}</p>
+</header>
+<section class="grid cards">
+  <mat-card class="metric-card">
+    <mat-card-header><mat-card-title>{{ 'dashboard.participants' | i18n }}</mat-card-title></mat-card-header>
+    <mat-card-content data-testid="dashboard-participants">{{ data()?.['participants'] ?? '—' }}</mat-card-content>
+  </mat-card>
+  <mat-card class="metric-card">
+    <mat-card-header><mat-card-title>{{ 'dashboard.pending' | i18n }}</mat-card-title></mat-card-header>
+    <mat-card-content data-testid="dashboard-pending">{{ data()?.['assessmentsPendingReview'] ?? '—' }}</mat-card-content>
+  </mat-card>
+  <mat-card class="metric-card">
+    <mat-card-header><mat-card-title>{{ 'dashboard.queue' | i18n }}</mat-card-title></mat-card-header>
+    <mat-card-content data-testid="dashboard-queue">{{ data()?.['researchQueueEntries'] ?? '—' }}</mat-card-content>
+  </mat-card>
+  <mat-card class="metric-card">
+    <mat-card-header><mat-card-title>{{ 'dashboard.documents' | i18n }}</mat-card-title></mat-card-header>
+    <mat-card-content>{{ data()?.['knowledgeDocuments'] ?? '—' }}</mat-card-content>
+  </mat-card>
+  <mat-card class="metric-card">
+    <mat-card-header><mat-card-title>{{ 'dashboard.rag' | i18n }}</mat-card-title></mat-card-header>
+    <mat-card-content>{{ data()?.['ragSessions'] ?? '—' }}</mat-card-content>
+  </mat-card>
+  <mat-card class="metric-card">
+    <mat-card-header><mat-card-title>{{ 'dashboard.model' | i18n }}</mat-card-title></mat-card-header>
+    <mat-card-content>{{ data()?.['activeDemoModel'] }}</mat-card-content>
+  </mat-card>
+</section>

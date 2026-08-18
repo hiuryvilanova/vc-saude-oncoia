@@ -1,0 +1,307 @@
+openapi: 3.0.3
+info:
+  title: VC Saúde OncoIA Core API
+  version: 0.1.0
+  description: |
+    Ambiente de pesquisa e apoio à decisão. Resultados não representam diagnóstico.
+    Dados do ambiente de demonstração são sintéticos.
+servers:
+  - url: http://localhost:8080/api/v1
+paths:
+  /auth/providers:
+    get:
+      summary: Provedores de login visíveis (público)
+      security: []
+      responses:
+        "200": { description: local, google e microsoft }
+  /me:
+    get:
+      summary: Usuário autenticado
+      responses:
+        "200": { description: OK }
+  /me/organizations:
+    get:
+      summary: Organizações do usuário
+      responses:
+        "200": { description: OK }
+  /me/select-organization:
+    post:
+      summary: Seleciona o tenant da sessão de aplicação
+      responses:
+        "200": { description: OK }
+  /patients:
+    get:
+      summary: Lista participantes da organização
+      responses:
+        "200": { description: OK }
+    post:
+      summary: Cria participante sintético
+      responses:
+        "201": { description: Created }
+  /patients/{id}:
+    get:
+      summary: Obtém participante
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /patients/{id}/timeline:
+    get:
+      summary: Linha do tempo
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /patients/{id}/symptoms:
+    post:
+      summary: Registra sintoma sintético
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+  /patients/{id}/risk-factors:
+    post:
+      summary: Registra fator de risco sintético
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+  /patients/{id}/diagnostic-reports:
+    post:
+      summary: Registra laudo sintético
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+  /patients/{id}/risk-assessments:
+    post:
+      summary: Solicita avaliação demonstrativa
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+    get:
+      summary: Lista avaliações do participante
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /risk-assessments/{id}:
+    get:
+      summary: Detalhe da avaliação
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /risk-assessments/{id}/reviews:
+    post:
+      summary: Revisão humana
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+  /queues:
+    get:
+      summary: Filas de pesquisa da organização
+      responses:
+        "200": { description: OK }
+  /queues/{id}/entries:
+    get:
+      summary: Entradas da fila
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /audit-events:
+    get:
+      summary: Trilha de auditoria
+      responses:
+        "200": { description: OK }
+  /knowledge-documents:
+    get:
+      summary: Lista documentos da organização (rascunhos só para curador)
+      responses:
+        "200": { description: OK }
+    post:
+      summary: Envia rascunho de protocolo sintético
+      responses:
+        "201": { description: Created }
+  /knowledge-documents/{id}/approve:
+    post:
+      summary: Aprova e indexa documento (curador)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /rag/query:
+    post:
+      summary: Pergunta extrativa com citações ou recusa
+      responses:
+        "201": { description: Created }
+  /imports:
+    post:
+      summary: Importa CSV, JSON ou FHIR sintético
+      responses:
+        "201": { description: Created }
+  /patients/{id}/fhir:
+    get:
+      summary: Exporta Patient FHIR sintético
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /dicomweb/status:
+    get:
+      summary: Status DICOMweb (sem persistência relacional)
+      responses:
+        "200": { description: OK }
+  /models:
+    get:
+      summary: Registro de modelos demonstrativos
+      responses:
+        "200": { description: OK }
+  /research/gate:
+    get:
+      summary: Portão das Fases 6–7 (dado real bloqueado)
+      responses:
+        "200": { description: OK }
+  /research/protocols:
+    get:
+      summary: Lista protocolos do ensaio sintético
+      responses:
+        "200": { description: OK }
+    post:
+      summary: Cria protocolo de ensaio (recusa realData=true)
+      responses:
+        "201": { description: Created }
+  /research/protocols/{id}/cohorts:
+    post:
+      summary: Monta coorte somente com participantes sintéticos
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+  /research/cohorts/{id}/freeze:
+    post:
+      summary: Congela a coorte do ensaio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /research/cohorts/{id}/quality:
+    get:
+      summary: Qualidade descritiva da coorte congelada (ensaio sintético)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /research/cohorts/{id}/equity:
+    get:
+      summary: Estratos descritivos por sexo e faixa etária (não clínico)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /research/cohorts/{id}/temporal:
+    get:
+      summary: Partição temporal descritiva por ano de nascimento (sem AUROC)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /research/cohorts/{id}/external:
+    get:
+      summary: Dois sítios simulados na mesma organização (sem cruzar tenant)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /research/cohorts/{id}/silent-evaluations:
+    post:
+      summary: Avaliação silenciosa (invisível à assistência)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+  /research/protocols/{id}:
+    get:
+      summary: Obtém protocolo do ensaio sintético
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /research/silent-evaluations/{id}:
+    get:
+      summary: Consulta corrida silenciosa (não clínica)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: OK }
+  /dashboard:
+    get:
+      summary: Contagens operacionais do laboratório (não são métricas clínicas)
+      responses:
+        "200": { description: OK }

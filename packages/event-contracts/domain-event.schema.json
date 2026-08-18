@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OncoIADomainEvent",
+  "type": "object",
+  "required": ["eventId", "eventType", "eventVersion", "aggregateId", "occurredAt"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string" },
+    "eventVersion": { "type": "integer", "minimum": 1 },
+    "aggregateId": { "type": "string", "format": "uuid" },
+    "organizationId": { "type": "string", "format": "uuid" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": "string" },
+    "causationId": { "type": "string" },
+    "actorId": { "type": "string" },
+    "payload": { "type": "object" }
+  },
+  "unevaluatedProperties": true,
+  "description": "Não incluir identificadores diretos desnecessários no payload."
+}
